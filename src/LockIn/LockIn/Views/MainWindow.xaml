@@ -1,0 +1,181 @@
+<Window x:Class="LockIn.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:LockIn.Views"
+        mc:Ignorable="d"
+        Style="{StaticResource {x:Type Window}}"
+        Title="LockIn" Height="600" Width="960">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="LockIn" FontSize="28" FontWeight="Bold"
+                           Foreground="{StaticResource Brush.Accent.Steam}" />
+                <TextBlock Text="Dashboard" FontSize="13"
+                           Foreground="{StaticResource Brush.Text.Muted}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Add App"
+                        Command="{Binding AddAppCommand}"
+                        Style="{StaticResource Button.Primary}"
+                        Margin="4,0" />
+                <Button Content="Lock All"
+                        Command="{Binding LockAllCommand}"
+                        Style="{StaticResource Button.Secondary}"
+                        Margin="4,0" />
+                <Button Content="Unlock All"
+                        Command="{Binding UnlockAllCommand}"
+                        Style="{StaticResource Button.Secondary}"
+                        Margin="4,0" />
+                <Button Content="Settings"
+                        Command="{Binding OpenSettingsCommand}"
+                        Style="{StaticResource Button.Secondary}"
+                        Margin="4,0" />
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Grid.Row="1"
+                   Text="No apps locked yet. Hit 'Add App' to get started."
+                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                   FontSize="16"
+                   Foreground="{StaticResource Brush.Text.Caption}">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasApps}" Value="False">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      Visibility="{Binding HasApps, Converter={StaticResource BoolToVis}}">
+            <ItemsControl ItemsSource="{Binding LockedApps}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="{StaticResource Brush.Surface.Raised}"
+                                CornerRadius="6" Padding="16" Margin="0,0,0,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="48" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Width="40" Height="40"
+                                        Background="{StaticResource Brush.Surface.Elevated}"
+                                        BorderBrush="{StaticResource Brush.Border.Strong}"
+                                        BorderThickness="1"
+                                        CornerRadius="4" />
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,0,0">
+                                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding ProcessName}" FontSize="12"
+                                               Foreground="{StaticResource Brush.Text.Muted}" />
+                                </StackPanel>
+
+                                <Border Grid.Column="2" Padding="8,3" CornerRadius="3"
+                                        Margin="8,0" VerticalAlignment="Center">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{StaticResource Brush.Accent.Green}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsLocked}" Value="True">
+                                                    <Setter Property="Background" Value="{StaticResource Brush.Accent.Red}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock FontSize="11" FontWeight="Bold"
+                                               Foreground="{StaticResource Brush.Text.OnPrimary}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                <Setter Property="Text" Value="UNLOCKED" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsLocked}" Value="True">
+                                                        <Setter Property="Text" Value="LOCKED" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+
+                                <TextBlock Grid.Column="3"
+                                           FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{StaticResource Brush.Text.Muted}"
+                                           VerticalAlignment="Center"
+                                           Margin="4,0,4,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                            <Setter Property="Text" Value="MANUAL" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding LockMode}" Value="timed">
+                                                    <Setter Property="Text" Value="TIMED" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <TextBlock Grid.Column="4"
+                                           Text="{Binding CountdownText}"
+                                           Foreground="{StaticResource Brush.Accent.Steam}"
+                                           FontSize="13" FontWeight="SemiBold"
+                                           VerticalAlignment="Center" Margin="8,0"
+                                           Visibility="{Binding IsTimed, Converter={StaticResource BoolToVis}}" />
+
+                                <Button Grid.Column="5" Content="Unlock"
+                                        Style="{StaticResource Button.Primary}"
+                                        Padding="10,4" Margin="8,0,0,0"
+                                        Command="{Binding DataContext.UnlockAppCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}"
+                                        Visibility="{Binding IsLocked, Converter={StaticResource BoolToVis}}" />
+
+                                <Button Grid.Column="5" Content="Lock"
+                                        Padding="10,4" Margin="8,0,0,0"
+                                        Command="{Binding DataContext.LockAppCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource Button.Secondary}">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsLocked}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+
+                                <Button Grid.Column="6" Content="Remove"
+                                        Style="{StaticResource Button.Danger}"
+                                        Padding="10,4" Margin="8,0,0,0"
+                                        Command="{Binding DataContext.RemoveAppCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</Window>

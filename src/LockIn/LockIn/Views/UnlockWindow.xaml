@@ -1,0 +1,230 @@
+<Window x:Class="LockIn.Views.UnlockWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Style="{StaticResource {x:Type Window}}"
+        Title="LockIn — Unlock"
+        WindowStyle="None"
+        WindowState="Maximized"
+        ResizeMode="NoResize"
+        Topmost="True"
+        ShowInTaskbar="False"
+        Background="{StaticResource Brush.Surface.Base}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="32,28,32,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="LockIn" FontSize="22" FontWeight="Bold"
+                           Foreground="{StaticResource Brush.Accent.Steam}" />
+                <TextBlock Text="{Binding HeaderText}" FontSize="13"
+                           Foreground="{StaticResource Brush.Text.Muted}" />
+            </StackPanel>
+            <Button Grid.Column="1"
+                    Content="Cancel (stays locked)"
+                    Style="{StaticResource Button.Secondary}"
+                    Click="OnCancelClick" />
+        </Grid>
+
+        <Grid Grid.Row="1" MaxWidth="760" VerticalAlignment="Center">
+            <StackPanel HorizontalAlignment="Stretch">
+                <StackPanel Margin="0,0,0,28" HorizontalAlignment="Center">
+                    <TextBlock Text="{Binding CurrentLevelTitle}"
+                               FontSize="48" FontWeight="Bold"
+                               Foreground="{StaticResource Brush.Accent.Steam}"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding CurrentLevelSubtitle}"
+                               FontSize="15"
+                               Foreground="{StaticResource Brush.Text.Muted}"
+                               HorizontalAlignment="Center" Margin="0,6,0,0" />
+                </StackPanel>
+
+                <Grid>
+                    <!-- Level 1: confirmation prompts -->
+                    <Border Background="{StaticResource Brush.Surface.Raised}"
+                            BorderBrush="{StaticResource Brush.Border.Subtle}"
+                            BorderThickness="1" CornerRadius="6"
+                            Padding="32"
+                            Visibility="{Binding IsLevel1Visible, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Level1.PromptText}"
+                                       FontSize="22"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource Brush.Text.Primary}"
+                                       TextWrapping="Wrap"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center"
+                                       Margin="0,0,0,28" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Button Content="Yes"
+                                        Style="{StaticResource Button.Primary}"
+                                        Command="{Binding Level1.YesCommand}"
+                                        MinWidth="120" Padding="24,10" Margin="0,0,12,0" />
+                                <Button Content="No"
+                                        Style="{StaticResource Button.Secondary}"
+                                        Command="{Binding Level1.NoCommand}"
+                                        MinWidth="120" Padding="24,10" Margin="12,0,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Level 2: typing challenges -->
+                    <Border Background="{StaticResource Brush.Surface.Raised}"
+                            BorderBrush="{StaticResource Brush.Border.Subtle}"
+                            BorderThickness="1" CornerRadius="6"
+                            Padding="32"
+                            Visibility="{Binding IsLevel2Visible, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="Type the following exactly (case-sensitive):"
+                                       FontSize="13"
+                                       Foreground="{StaticResource Brush.Text.Muted}"
+                                       Margin="0,0,0,10" />
+                            <Border Background="{StaticResource Brush.Surface.Sunken}"
+                                    BorderBrush="{StaticResource Brush.Border.Subtle}"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    Padding="14,10"
+                                    Margin="0,0,0,16">
+                                <TextBlock Text="{Binding Level2.ExpectedText}"
+                                           FontFamily="Consolas"
+                                           FontSize="15"
+                                           Foreground="{StaticResource Brush.Text.Primary}"
+                                           TextWrapping="Wrap" />
+                            </Border>
+                            <TextBox Text="{Binding Level2.UserInput, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                                     FontFamily="Consolas"
+                                     FontSize="14"
+                                     Padding="10,8"
+                                     Margin="0,0,0,10" />
+                            <TextBlock Text="That didn't match. Try again."
+                                       FontSize="12"
+                                       Foreground="{StaticResource Brush.Accent.Red}"
+                                       Margin="0,0,0,14"
+                                       Visibility="{Binding Level2.AttemptError, Converter={StaticResource BoolToVis}}" />
+                            <Button Content="Submit"
+                                    Style="{StaticResource Button.Primary}"
+                                    Command="{Binding Level2.SubmitCommand}"
+                                    IsDefault="True"
+                                    HorizontalAlignment="Left"
+                                    Padding="24,8" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Level 3: meme quiz -->
+                    <Border Background="{StaticResource Brush.Surface.Raised}"
+                            BorderBrush="{StaticResource Brush.Border.Subtle}"
+                            BorderThickness="1" CornerRadius="6"
+                            Padding="32"
+                            Visibility="{Binding IsLevel3Visible, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Level3.CurrentQuestion.Question}"
+                                       FontSize="18"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource Brush.Text.Primary}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,20" />
+                            <StackPanel Margin="0,0,0,14">
+                                <RadioButton GroupName="QuizOptions"
+                                             Content="{Binding Level3.CurrentQuestion.Options[0]}"
+                                             IsChecked="{Binding Level3.IsOption0Selected, Mode=TwoWay}"
+                                             Foreground="{StaticResource Brush.Text.Primary}"
+                                             FontSize="14" Margin="0,4" />
+                                <RadioButton GroupName="QuizOptions"
+                                             Content="{Binding Level3.CurrentQuestion.Options[1]}"
+                                             IsChecked="{Binding Level3.IsOption1Selected, Mode=TwoWay}"
+                                             Foreground="{StaticResource Brush.Text.Primary}"
+                                             FontSize="14" Margin="0,4" />
+                                <RadioButton GroupName="QuizOptions"
+                                             Content="{Binding Level3.CurrentQuestion.Options[2]}"
+                                             IsChecked="{Binding Level3.IsOption2Selected, Mode=TwoWay}"
+                                             Foreground="{StaticResource Brush.Text.Primary}"
+                                             FontSize="14" Margin="0,4" />
+                                <RadioButton GroupName="QuizOptions"
+                                             Content="{Binding Level3.CurrentQuestion.Options[3]}"
+                                             IsChecked="{Binding Level3.IsOption3Selected, Mode=TwoWay}"
+                                             Foreground="{StaticResource Brush.Text.Primary}"
+                                             FontSize="14" Margin="0,4" />
+                            </StackPanel>
+                            <TextBlock Text="Wrong. New question incoming."
+                                       FontSize="12"
+                                       Foreground="{StaticResource Brush.Accent.Red}"
+                                       Margin="0,0,0,14"
+                                       Visibility="{Binding Level3.AttemptError, Converter={StaticResource BoolToVis}}" />
+                            <Button Content="Submit"
+                                    Style="{StaticResource Button.Primary}"
+                                    Command="{Binding Level3.SubmitCommand}"
+                                    IsDefault="True"
+                                    HorizontalAlignment="Left"
+                                    Padding="24,8" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Level 4: password gauntlet -->
+                    <Border Background="{StaticResource Brush.Surface.Raised}"
+                            BorderBrush="{StaticResource Brush.Border.Subtle}"
+                            BorderThickness="1" CornerRadius="6"
+                            Padding="32"
+                            Visibility="{Binding IsLevel4Visible, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Level4.PromptText}"
+                                       FontSize="16"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource Brush.Text.Primary}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,14" />
+                            <TextBlock FontSize="13"
+                                       Foreground="{StaticResource Brush.Text.Muted}"
+                                       Margin="0,0,0,12"
+                                       Visibility="{Binding Level4.ShowBase64Link, Converter={StaticResource BoolToVis}}">
+                                Open <Hyperlink NavigateUri="https://www.base64encode.org/"
+                                                RequestNavigate="OnHyperlinkNavigate"
+                                                Foreground="{StaticResource Brush.Accent.Steam}">base64encode.org</Hyperlink>, encode the password, paste the result.
+                            </TextBlock>
+                            <TextBlock FontSize="13"
+                                       Foreground="{StaticResource Brush.Text.Muted}"
+                                       Margin="0,0,0,12"
+                                       Visibility="{Binding Level4.ShowMd5Link, Converter={StaticResource BoolToVis}}">
+                                Open <Hyperlink NavigateUri="https://www.md5hashgenerator.com/"
+                                                RequestNavigate="OnHyperlinkNavigate"
+                                                Foreground="{StaticResource Brush.Accent.Steam}">md5hashgenerator.com</Hyperlink>, hash the password, paste the result.
+                            </TextBlock>
+                            <TextBox Text="{Binding Level4.UserInput, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                                     FontFamily="Consolas"
+                                     FontSize="14"
+                                     Padding="10,8"
+                                     Margin="0,0,0,10" />
+                            <TextBlock Text="Nope. Try again."
+                                       FontSize="12"
+                                       Foreground="{StaticResource Brush.Accent.Red}"
+                                       Margin="0,0,0,14"
+                                       Visibility="{Binding Level4.AttemptError, Converter={StaticResource BoolToVis}}" />
+                            <Button Content="Submit"
+                                    Style="{StaticResource Button.Primary}"
+                                    Command="{Binding Level4.SubmitCommand}"
+                                    IsDefault="True"
+                                    HorizontalAlignment="Left"
+                                    Padding="24,8" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Grid.Row="2"
+                   Text="Press Esc to cancel. Cancelling keeps the app locked."
+                   Foreground="{StaticResource Brush.Text.Caption}"
+                   FontSize="12"
+                   HorizontalAlignment="Center"
+                   Margin="0,0,0,20" />
+    </Grid>
+</Window>
